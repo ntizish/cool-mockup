@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cool mockup</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar: #0d0d14;
+      --border:  #1f1f2d;
+      --surface: #14141e;
+      --text:    #e4e4f0;
+      --muted:   #666677;
+      --accent:  #7b6ef8;
+      --glow:    rgba(123,110,248,.14);
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      display: flex;
+      background: #070710;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    /* ─── Sidebar ──────────────────────────────────────────── */
+    .sidebar {
+      width: 252px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .sidebar::-webkit-scrollbar { width: 3px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .logo {
+      padding: 15px 15px 13px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.3px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .logo .dot { color: var(--accent); }
+
+    .sb-body {
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+      flex: 1;
+      padding-bottom: 14px;
+    }
+
+    /* Upload */
+    .upload-zone {
+      position: relative;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 17px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .upload-zone:hover, .upload-zone.over {
+      border-color: var(--accent);
+      background: var(--glow);
+    }
+    .upload-zone input[type=file] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { font-size: 20px; margin-bottom: 5px; }
+    .upload-hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .upload-hint b { color: var(--text); font-weight: 600; }
+
+    /* Divider */
+    .sep { height: 1px; background: var(--border); margin: 0 -13px; }
+
+    /* Section */
+    .section { display: flex; flex-direction: column; gap: 9px; }
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .9px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* BG swatches */
+    .bg-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .bg-swatch {
+      width: 30px; height: 30px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform .12s, border-color .12s;
+      flex-shrink: 0;
+    }
+    .bg-swatch:hover { transform: scale(1.1); }
+    .bg-swatch.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(123,110,248,.3);
+    }
+
+    /* Preset chips */
+    .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color .12s, color .12s, background .12s;
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); background: var(--glow); }
+
+    /* Sliders */
+    .row {
+      display: grid;
+      grid-template-columns: 54px 1fr 30px;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-label { font-size: 12px; color: var(--muted); }
+    .row-val {
+      font-size: 11px; color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%; height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      transition: transform .1s;
+    }
+    input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.15); }
+    input[type=range]::-moz-range-thumb {
+      width: 13px; height: 13px;
+      border-radius: 50%; background: var(--accent);
+      border: none; cursor: pointer;
+    }
+
+    /* Toggle */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; }
+    .toggle-row-label { font-size: 12px; color: var(--muted); }
+    .toggle { position: relative; width: 32px; height: 18px; display: inline-block; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute; inset: 0;
+      background: var(--border); border-radius: 9px; cursor: pointer;
+      transition: background .15s;
+    }
+    .toggle-track::after {
+      content: '';
+      position: absolute; left: 3px; top: 3px;
+      width: 12px; height: 12px;
+      border-radius: 50%; background: white;
+      transition: transform .15s;
+    }
+    .toggle input:checked + .toggle-track { background: var(--accent); }
+    .toggle input:checked + .toggle-track::after { transform: translateX(14px); }
+
+    /* Export */
+    .export-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px;
+      background: var(--accent);
+      border: none; border-radius: 9px;
+      color: white; font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+      margin-top: 4px;
+    }
+    .export-btn:hover { opacity: .87; }
+    .export-btn:active { transform: scale(.98); }
+    .export-btn:disabled { opacity: .45; cursor: default; }
+
+    /* ─── Preview ──────────────────────────────────────────── */
+    .preview-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background: #060609;
+      min-width: 0;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+    }
+
+    #preview {
+      width: 100%; height: 100%;
+      position: relative;
+      border-radius: 13px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 40px 80px rgba(0,0,0,.6);
+    }
+
+    /* Layers — back to front */
+    .layer-bg {
+      position: absolute; inset: 0; z-index: 0;
+      transition: background .4s ease;
+    }
+
+    .layer-scene {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mockup-3d {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    #mockupImg {
+      display: none;
+      border-radius: 8px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    #reflectionImg {
+      display: none;
+      border-radius: 8px;
+      transform: scaleY(-1);
+      pointer-events: none;
+      user-select: none;
+      margin-top: 2px;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.35) 0%, transparent 55%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.35) 0%, transparent 55%);
+    }
+
+    /* Edge blur — blurs the edges of everything beneath */
+    .layer-blur {
+      position: absolute; inset: 0; z-index: 2;
+      pointer-events: none;
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, transparent 28%, black 72%);
+      mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, transparent 28%, black 72%);
+    }
+
+    /* Vignette — darkens edges */
+    .layer-vignette {
+      position: absolute; inset: 0; z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,.88) 100%);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    /* Placeholder */
+    .placeholder {
+      position: absolute; inset: 0; z-index: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: rgba(255,255,255,.1);
+      pointer-events: none;
+      user-select: none;
+    }
+    .placeholder svg { width: 46px; height: 46px; }
+    .placeholder p { font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">cool<span class="dot">.</span>mockup</div>
+  <div class="sb-body">
+
+    <!-- Image -->
+    <div class="section">
+      <div class="section-label">Image</div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept="image/*">
+        <div class="upload-icon">🖼️</div>
+        <div class="upload-hint"><b>Drop screenshot</b><br>or click to browse</div>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Background -->
+    <div class="section">
+      <div class="section-label">Background</div>
+      <div class="bg-row" id="bgRow"></div>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Transform -->
+    <div class="section">
+      <div class="section-label">Transform</div>
+      <div class="chips" id="presetChips">
+        <button class="chip" data-rx="0"  data-ry="0"   data-rz="0">Flat</button>
+        <button class="chip" data-rx="-5" data-ry="-22" data-rz="2">← Left</button>
+        <button class="chip" data-rx="-5" data-ry="22"  data-rz="-2">Right →</button>
+        <button class="chip" data-rx="28" data-ry="0"   data-rz="0">Top ↓</button>
+      </div>
+      <div class="row">
+        <span class="row-label">Rotate X</span>
+        <input type="range" id="sRX" min="-45" max="45" value="-5" step="1">
+        <span class="row-val" id="vRX">-5°</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Rotate Y</span>
+        <input type="range" id="sRY" min="-45" max="45" value="-22" step="1">
+        <span class="row-val" id="vRY">-22°</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Rotate Z</span>
+        <input type="range" id="sRZ" min="-15" max="15" value="2" step="1">
+        <span class="row-val" id="vRZ">+2°</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Depth</span>
+        <input type="range" id="sP" min="300" max="2200" value="1000" step="50">
+        <span class="row-val" id="vP">1000</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Scale</span>
+        <input type="range" id="sSc" min="40" max="115" value="85" step="1">
+        <span class="row-val" id="vSc">85%</span>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Effects -->
+    <div class="section">
+      <div class="section-label">Effects</div>
+      <div class="row">
+        <span class="row-label">Vignette</span>
+        <input type="range" id="sVig" min="0" max="100" value="38" step="1">
+        <span class="row-val" id="vVig">38</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Side blur</span>
+        <input type="range" id="sBlur" min="0" max="32" value="10" step="1">
+        <span class="row-val" id="vBlur">10</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Shadow</span>
+        <input type="range" id="sSh" min="0" max="100" value="52" step="2">
+        <span class="row-val" id="vSh">52</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Radius</span>
+        <input type="range" id="sRad" min="0" max="32" value="8" step="1">
+        <span class="row-val" id="vRad">8px</span>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-row-label">Reflection</span>
+        <label class="toggle">
+          <input type="checkbox" id="tRefl">
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Export -->
+    <button class="export-btn" id="exportBtn">
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1v8M4 6l3 3 3-3M1.5 10.5v1a1.5 1.5 0 001.5 1.5h8a1.5 1.5 0 001.5-1.5v-1"
+              stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Export PNG
+    </button>
+  </div>
+</aside>
+
+<main class="preview-area">
+  <div class="canvas-wrap">
+    <div id="preview">
+      <div class="layer-bg"  id="layerBg"></div>
+      <div class="layer-scene" id="layerScene">
+        <div class="mockup-3d" id="mockup3d">
+          <img id="mockupImg"    alt="">
+          <img id="reflectionImg" alt="">
+        </div>
+      </div>
+      <div class="layer-blur"     id="layerBlur"></div>
+      <div class="layer-vignette" id="layerVig"></div>
+      <div class="placeholder"    id="placeholder">
+        <svg viewBox="0 0 46 46" fill="none">
+          <rect x="3" y="9" width="40" height="28" rx="3" stroke="currentColor" stroke-width="2"/>
+          <path d="M11 29l7-9 5 6.5 4-5 8 7.5" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="15" cy="18" r="3" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Drop a screenshot to start</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Background presets ───────────────────────────────────────
+const BKGS = [
+  { name: 'Night',   bg: 'linear-gradient(135deg,#0f0c29,#302b63,#24243e)' },
+  { name: 'Indigo',  bg: 'linear-gradient(135deg,#667eea,#764ba2)' },
+  { name: 'Rose',    bg: 'linear-gradient(135deg,#f093fb,#f5576c)' },
+  { name: 'Sky',     bg: 'linear-gradient(135deg,#4facfe,#00f2fe)' },
+  { name: 'Mint',    bg: 'linear-gradient(135deg,#43e97b,#38f9d7)' },
+  { name: 'Peach',   bg: 'linear-gradient(135deg,#fa709a,#fee140)' },
+  { name: 'Abyss',   bg: 'linear-gradient(135deg,#0b0b0f,#1a1a2e)' },
+];
+
+const bgRow = document.getElementById('bgRow');
+BKGS.forEach((b, i) => {
+  const s = document.createElement('div');
+  s.className = 'bg-swatch' + (i === 0 ? ' active' : '');
+  s.style.background = b.bg;
+  s.title = b.name;
+  s.onclick = () => {
+    document.querySelectorAll('.bg-swatch').forEach(x => x.classList.remove('active'));
+    s.classList.add('active');
+    document.getElementById('layerBg').style.background = b.bg;
+  };
+  bgRow.appendChild(s);
+});
+document.getElementById('layerBg').style.background = BKGS[0].bg;
+
+// ── Image ────────────────────────────────────────────────────
+const preview     = document.getElementById('preview');
+const mockupImg   = document.getElementById('mockupImg');
+const reflImg     = document.getElementById('reflectionImg');
+const placeholder = document.getElementById('placeholder');
+
+function loadFile(file) {
+  if (!file?.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(file);
+  mockupImg.onload = () => {
+    placeholder.style.display = 'none';
+    mockupImg.style.display   = 'block';
+
+    // Fit image to ~65% preview width / 70% preview height
+    const pw = preview.offsetWidth, ph = preview.offsetHeight;
+    const mw = pw * 0.65, mh = ph * 0.70;
+    const ratio = mockupImg.naturalWidth / mockupImg.naturalHeight;
+    if (mw / ratio <= mh) {
+      mockupImg.style.width = mw + 'px';
+      mockupImg.style.height = 'auto';
+    } else {
+      mockupImg.style.height = mh + 'px';
+      mockupImg.style.width  = 'auto';
+    }
+
+    reflImg.src = url;
+    syncReflSize();
+    applyAll();
+  };
+  mockupImg.src = url;
+}
+
+function syncReflSize() {
+  reflImg.style.width  = mockupImg.style.width;
+  reflImg.style.height = mockupImg.style.height;
+}
+
+document.getElementById('fileInput').onchange = e => loadFile(e.target.files[0]);
+
+const uz = document.getElementById('uploadZone');
+['dragenter','dragover'].forEach(ev => uz.addEventListener(ev, e => { e.preventDefault(); uz.classList.add('over'); }));
+['dragleave','drop'].forEach(ev     => uz.addEventListener(ev, () => uz.classList.remove('over')));
+uz.addEventListener('drop', e => { e.preventDefault(); loadFile(e.dataTransfer?.files[0]); });
+preview.addEventListener('dragover', e => e.preventDefault());
+preview.addEventListener('drop',     e => { e.preventDefault(); loadFile(e.dataTransfer?.files[0]); });
+
+// ── Preset chips ─────────────────────────────────────────────
+document.querySelectorAll('.chip').forEach(c => {
+  c.onclick = () => {
+    set('sRX','vRX', c.dataset.rx, degFmt);
+    set('sRY','vRY', c.dataset.ry, degFmt);
+    set('sRZ','vRZ', c.dataset.rz, degFmt);
+    applyAll();
+  };
+});
+
+function set(sid, vid, val, fmt) {
+  document.getElementById(sid).value = val;
+  document.getElementById(vid).textContent = fmt(val);
+}
+
+// ── Sliders ───────────────────────────────────────────────────
+const degFmt = v => (v > 0 ? '+' : '') + v + '°';
+const pctFmt = v => v + '%';
+const pxFmt  = v => v + 'px';
+const numFmt = v => v;
+
+const SLIDERS = [
+  ['sRX',  'vRX',  degFmt],
+  ['sRY',  'vRY',  degFmt],
+  ['sRZ',  'vRZ',  degFmt],
+  ['sP',   'vP',   numFmt],
+  ['sSc',  'vSc',  pctFmt],
+  ['sVig', 'vVig', numFmt],
+  ['sBlur','vBlur',numFmt],
+  ['sSh',  'vSh',  numFmt],
+  ['sRad', 'vRad', pxFmt],
+];
+
+SLIDERS.forEach(([sid, vid, fmt]) => {
+  const el = document.getElementById(sid);
+  el.oninput = () => {
+    document.getElementById(vid).textContent = fmt(el.value);
+    applyAll();
+  };
+});
+
+document.getElementById('tRefl').onchange = applyAll;
+
+// ── Apply all ─────────────────────────────────────────────────
+function applyAll() {
+  const rx   = +document.getElementById('sRX').value;
+  const ry   = +document.getElementById('sRY').value;
+  const rz   = +document.getElementById('sRZ').value;
+  const p    = +document.getElementById('sP').value;
+  const sc   = +document.getElementById('sSc').value / 100;
+  const vig  = +document.getElementById('sVig').value / 100;
+  const blur = +document.getElementById('sBlur').value;
+  const sh   = +document.getElementById('sSh').value;
+  const rad  = +document.getElementById('sRad').value;
+  const refl = document.getElementById('tRefl').checked;
+
+  document.getElementById('layerScene').style.perspective = p + 'px';
+  document.getElementById('mockup3d').style.transform =
+    `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${sc})`;
+
+  mockupImg.style.borderRadius = rad + 'px';
+  reflImg.style.borderRadius   = rad + 'px';
+
+  if (sh > 0) {
+    const s1 = sh * 0.45, s2 = sh, s3 = sh * 0.35;
+    mockupImg.style.boxShadow =
+      `0 ${s1}px ${s2}px rgba(0,0,0,.55), 0 ${s3 * .5}px ${s3}px rgba(0,0,0,.35)`;
+  } else {
+    mockupImg.style.boxShadow = 'none';
+  }
+
+  const showRefl = refl && mockupImg.style.display !== 'none';
+  reflImg.style.display = showRefl ? 'block' : 'none';
+  if (showRefl) syncReflSize();
+
+  document.getElementById('layerVig').style.opacity = vig;
+
+  const blurEl = document.getElementById('layerBlur');
+  blurEl.style.backdropFilter         = `blur(${blur}px)`;
+  blurEl.style.webkitBackdropFilter   = `blur(${blur}px)`;
+}
+
+// Init display values from defaults
+SLIDERS.forEach(([sid, vid, fmt]) => {
+  document.getElementById(vid).textContent = fmt(document.getElementById(sid).value);
+});
+applyAll();
+
+// ── Export ────────────────────────────────────────────────────
+document.getElementById('exportBtn').onclick = async () => {
+  const btn = document.getElementById('exportBtn');
+  btn.textContent = 'Exporting…';
+  btn.disabled = true;
+
+  try {
+    // Canvas-based export: draws bg + 3D-transformed image
+    const W = preview.offsetWidth  * 2;
+    const H = preview.offsetHeight * 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Draw rounded rect clip
+    const r = 13 * 2;
+    ctx.beginPath();
+    ctx.moveTo(r, 0); ctx.lineTo(W - r, 0);
+    ctx.arcTo(W, 0, W, r, r); ctx.lineTo(W, H - r);
+    ctx.arcTo(W, H, W - r, H, r); ctx.lineTo(r, H);
+    ctx.arcTo(0, H, 0, H - r, r); ctx.lineTo(0, r);
+    ctx.arcTo(0, 0, r, 0, r);
+    ctx.closePath();
+    ctx.clip();
+
+    // Background gradient
+    drawBg(ctx, W, H);
+
+    // Image
+    if (mockupImg.style.display !== 'none') {
+      drawMockup(ctx, W, H);
+    }
+
+    // Vignette
+    const vigOpacity = +document.getElementById('sVig').value / 100;
+    if (vigOpacity > 0) {
+      drawVignette(ctx, W, H, vigOpacity);
+    }
+
+    const a = document.createElement('a');
+    a.download = 'mockup.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+
+  } catch (err) {
+    console.error(err);
+    alert('Export error. Use a browser screenshot as fallback.');
+  } finally {
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+      <path d="M7 1v8M4 6l3 3 3-3M1.5 10.5v1a1.5 1.5 0 001.5 1.5h8a1.5 1.5 0 001.5-1.5v-1"
+            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg> Export PNG`;
+    btn.disabled = false;
+  }
+};
+
+function drawBg(ctx, W, H) {
+  const active = document.querySelector('.bg-swatch.active');
+  if (!active) return;
+  const bg = active.style.background;
+  // Parse linear-gradient
+  const match = bg.match(/linear-gradient\((\d+)deg,(.+)\)/);
+  if (match) {
+    const angleDeg = parseFloat(match[1]);
+    const stops = match[2].split(',').map(s => s.trim());
+    const angleRad = (angleDeg - 90) * Math.PI / 180;
+    const cx = W / 2, cy = H / 2;
+    const len = Math.sqrt(W * W + H * H);
+    const x0 = cx - Math.cos(angleRad) * len / 2;
+    const y0 = cy - Math.sin(angleRad) * len / 2;
+    const x1 = cx + Math.cos(angleRad) * len / 2;
+    const y1 = cy + Math.sin(angleRad) * len / 2;
+    const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach((stop, i) => {
+      const col = stop.replace(/([\d.]+)%/, '').trim();
+      grad.addColorStop(i / (stops.length - 1), col);
+    });
+    ctx.fillStyle = grad;
+  } else {
+    ctx.fillStyle = '#0f0c29';
+  }
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawMockup(ctx, W, H) {
+  // Get the rendered position and size of the mockup image in the preview
+  const imgRect     = mockupImg.getBoundingClientRect();
+  const previewRect = preview.getBoundingClientRect();
+
+  // Center relative to preview
+  const cx = (imgRect.left + imgRect.right)  / 2 - previewRect.left;
+  const cy = (imgRect.top  + imgRect.bottom) / 2 - previewRect.top;
+  const iw = imgRect.width;
+  const ih = imgRect.height;
+  const scale2 = 2; // export 2x
+
+  // Get computed CSS transform of mockup3d (includes perspective projection)
+  // We'll read it from the DOM element's bounding rect which already has transforms applied
+  // The getBoundingClientRect already gives us the post-transform screen rect,
+  // so we can just draw the image there.
+
+  const sx = cx * scale2;
+  const sy = cy * scale2;
+  const sw = iw * scale2;
+  const sh = ih * scale2;
+
+  const rad = +document.getElementById('sRad').value;
+  const shadow = +document.getElementById('sSh').value;
+
+  // Shadow
+  if (shadow > 0) {
+    ctx.shadowColor   = 'rgba(0,0,0,.55)';
+    ctx.shadowBlur    = shadow * scale2;
+    ctx.shadowOffsetY = shadow * .4 * scale2;
+  }
+
+  // Rounded clip for image
+  ctx.save();
+  roundedClip(ctx, sx - sw/2, sy - sh/2, sw, sh, rad * scale2);
+  ctx.drawImage(mockupImg, sx - sw/2, sy - sh/2, sw, sh);
+  ctx.restore();
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur  = 0;
+  ctx.shadowOffsetY = 0;
+
+  // Reflection
+  if (document.getElementById('tRefl').checked) {
+    const reflRect = reflImg.getBoundingClientRect();
+    const ry = (reflRect.top + reflRect.bottom) / 2 - previewRect.top;
+    const rsy = ry * scale2;
+    ctx.save();
+    roundedClip(ctx, sx - sw/2, rsy - sh/2, sw, sh, rad * scale2);
+    // Flip vertically
+    ctx.translate(sx, rsy);
+    ctx.scale(1, -1);
+    // Fade mask via alpha compositing
+    const reflGrad = ctx.createLinearGradient(0, -sh/2, 0, sh/2);
+    reflGrad.addColorStop(0, 'rgba(0,0,0,.35)');
+    reflGrad.addColorStop(.55, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 1;
+    ctx.drawImage(mockupImg, -sw/2, -sh/2, sw, sh);
+    // Overlay gradient mask
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.fillStyle = reflGrad;
+    ctx.fillRect(-sw/2, -sh/2, sw, sh);
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
+
+function roundedClip(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.arcTo(x+w, y, x+w, y+r, r);
+  ctx.lineTo(x + w, y + h - r); ctx.arcTo(x+w, y+h, x+w-r, y+h, r);
+  ctx.lineTo(x + r, y + h); ctx.arcTo(x, y+h, x, y+h-r, r);
+  ctx.lineTo(x, y + r); ctx.arcTo(x, y, x+r, y, r);
+  ctx.closePath();
+  ctx.clip();
+}
+
+function drawVignette(ctx, W, H, opacity) {
+  const grad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W, H) * .65);
+  grad.addColorStop(.38, 'rgba(0,0,0,0)');
+  grad.addColorStop(1,   `rgba(0,0,0,${opacity * .88})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+}
+</script>
+</body>
+</html>
